@@ -327,7 +327,7 @@ function App() {
           aria-label="設定"
           onClick={() => go("settings")}
         >
-          ⚙
+          <i className="fa-solid fa-gear"></i>
         </button>
       </header>
       <main className="fl-main">
