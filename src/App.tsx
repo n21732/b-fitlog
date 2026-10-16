@@ -318,7 +318,7 @@ function App() {
         <button className="fl-brand" type="button" onClick={() => go("home")}>
           <span>MY BOXING JOURNAL</span>
           <strong>
-            FITLOG<span>.</span>
+            B-FITLOG<span>.</span>
           </strong>
         </button>
         <button
