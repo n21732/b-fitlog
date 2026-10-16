@@ -709,7 +709,7 @@ function App() {
 
             <section className="fl-card fl-settings-card">
               <div className="fl-settings-heading">
-                <span className="fl-settings-icon"><i class="fa-solid fa-database"></i></span>
+                <span className="fl-settings-icon"><i className="fa-solid fa-database"></i></span>
                 <h2>データのバックアップ・復元</h2>
               </div>
 
@@ -735,7 +735,7 @@ function App() {
           className={page === "home" ? "active" : ""}
           onClick={() => go("home")}
         >
-          <span><i class="fa-solid fa-house"></i></span>
+          <span><i className="fa-solid fa-house"></i></span>
           <small>HOME</small>
         </button>
         <button
@@ -749,7 +749,7 @@ function App() {
           className={page === "analytics" ? "active" : ""}
           onClick={() => go("analytics")}
         >
-          <span><i class="fa-solid fa-chart-simple"></i></span>
+          <span><i className="fa-solid fa-chart-simple"></i></span>
           <small>ANALYTICS</small>
         </button>
       </nav>

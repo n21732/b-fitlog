@@ -121,9 +121,7 @@ function Calendar({
                         <ul>
                             {selectedTrainings.map((training) => (
                                 <li key={training.id}>
-                                    {training.type}：
-                                    {training.duration}分 /
-                                    {training.calories}kcal
+                                    {training.performer} / {training.program} / {training.calories}kcal
                                 </li>
                             ))}
                         </ul>
