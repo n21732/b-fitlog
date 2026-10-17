@@ -688,6 +688,7 @@ function App() {
             </div>
             <div className="fl-card fl-filters">
               <input
+                className="fl-search-input"
                 type="search"
                 placeholder="日付・パフォーマー・プログラムで検索"
                 value={query}
