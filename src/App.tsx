@@ -122,10 +122,10 @@ function App() {
         date,
         label:
           period === "month"
-            ? date.slice(5).replace("-", ".")
+            ? date.slice(5).replace("-", "/")
             : period === "year"
               ? `${Number(date.slice(5))}月`
-              : date.replace("-", "."),
+              : date.replace("-", "/"),
         calories,
       }));
   }, [periodItems, period]);
