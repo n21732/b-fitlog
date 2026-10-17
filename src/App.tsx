@@ -471,7 +471,7 @@ function App() {
                 <strong>
                   {period === "year"
                     ? month.getFullYear()
-                    : `${month.getFullYear()}.${String(
+                    : `${month.getFullYear()}/${String(
                       month.getMonth() + 1
                     ).padStart(2, "0")}`}
                 </strong>
