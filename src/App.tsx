@@ -491,7 +491,7 @@ function App() {
                 className={analysisTab === "performers" ? "active" : ""}
                 onClick={() => setAnalysisTab("performers")}
               >
-                <i class="fa-solid fa-user"></i> PERFORMERS
+                <i className="fa-solid fa-user"></i> PERFORMERS
               </button>
             </div>
             {analysisTab === "calories" ? (
