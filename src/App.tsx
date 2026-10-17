@@ -85,6 +85,12 @@ function App() {
   const [calories, setCalories] = useState("");
   const [query, setQuery] = useState("");
   const [historyPerformer, setHistoryPerformer] = useState("all");
+  const [historyLimit, setHistoryLimit] = useState(5);
+  const [historyMode, setHistoryMode] = useState<"month" | "year" | "all">("month");
+  const [historyPeriod, setHistoryPeriod] = useState(() => {
+    const today = new Date();
+    return new Date(today.getFullYear(), today.getMonth(), 1);
+  });
   const monthKey = dateKey(month).slice(0, 7);
   const monthItems = useMemo(
     () => trainings.filter((t) => t.date.startsWith(monthKey)),
@@ -143,13 +149,27 @@ function App() {
   );
   const programCounts = countBy(personItems, "program");
   const recent = sorted(trainings).slice(0, 3);
-  const history = sorted(trainings).filter(
-    (t) =>
-      (historyPerformer === "all" || t.performer === historyPerformer) &&
-      `${t.date} ${t.performer} ${t.program}`
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+  const history = sorted(trainings).filter((t) => {
+    const matchesPerformer =
+      historyPerformer === "all" ||
+      t.performer === historyPerformer;
+
+    const matchesSearch = `${t.date} ${t.performer} ${t.program}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
+
+    const year = historyPeriod.getFullYear();
+    const month = String(historyPeriod.getMonth() + 1).padStart(2, "0");
+
+    const matchesPeriod =
+      historyMode === "all"
+        ? true
+        : historyMode === "month"
+          ? t.date.startsWith(`${year}-${month}`)
+          : t.date.startsWith(`${year}-`);
+
+    return matchesPerformer && matchesSearch && matchesPeriod;
+  });
   const historyDates = [...new Set(history.map((t) => t.date))];
   const performers = [
     ...new Set(trainings.map((t) => t.performer).filter(Boolean)),
@@ -348,6 +368,22 @@ function App() {
     trainings.map((t) => t.program)
   );
 
+  const changeHistoryPeriod = (direction: number) => {
+    setHistoryPeriod((prev) => {
+      if (historyMode === "month") {
+        return new Date(
+          prev.getFullYear(),
+          prev.getMonth() + direction,
+          1
+        );
+      }
+
+      return new Date(prev.getFullYear() + direction, 0, 1);
+    });
+
+    setHistoryLimit(10);
+  };
+
   return (
     <div className="fl-app">
       <header className="fl-header">
@@ -477,8 +513,12 @@ function App() {
               {(["month", "year", "all"] as const).map((p, i) => (
                 <button
                   key={p}
-                  className={period === p ? "active" : ""}
-                  onClick={() => setPeriod(p)}
+                  type="button"
+                  className={historyMode === p ? "active" : ""}
+                  onClick={() => {
+                    setHistoryMode(p);
+                    setHistoryLimit(10);
+                  }}
                 >
                   {["月間", "年間", "全期間"][i]}
                 </button>
@@ -715,11 +755,17 @@ function App() {
                 type="search"
                 placeholder="日付・パフォーマー・プログラムで検索"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setHistoryLimit(10);
+                }}
               />
               <select
                 value={historyPerformer}
-                onChange={(e) => setHistoryPerformer(e.target.value)}
+                onChange={(e) => {
+                  setHistoryPerformer(e.target.value);
+                  setHistoryLimit(10);
+                }}
               >
                 <option value="all">すべてのパフォーマー</option>
                 {performers.map((p) => (
@@ -727,14 +773,65 @@ function App() {
                 ))}
               </select>
             </div>
+            <div className="fl-history-period">
+              <div className="fl-segment">
+                {(["month", "year", "all"] as const).map((p, i) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={historyMode === p ? "active" : ""}
+                    onClick={() => {
+                      setHistoryMode(p);
+                      setHistoryLimit(10);
+                    }}
+                  >
+                    {["月間", "年間", "全期間"][i]}
+                  </button>
+                ))}
+              </div>
+
+              {historyMode !== "all" && (
+                <div className="fl-month-switch fl-compact">
+                  <button
+                    type="button"
+                    aria-label="前の期間"
+                    onClick={() => changeHistoryPeriod(-1)}
+                  >
+                    ‹
+                  </button>
+
+                  <strong>
+                    {historyMode === "month"
+                      ? `${historyPeriod.getFullYear()}/${String(
+                        historyPeriod.getMonth() + 1
+                      ).padStart(2, "0")}`
+                      : historyPeriod.getFullYear()}
+                  </strong>
+
+                  <button
+                    type="button"
+                    aria-label="次の期間"
+                    onClick={() => changeHistoryPeriod(1)}
+                  >
+                    ›
+                  </button>
+                </div>
+              )}
+            </div>
             <p className="fl-hint">{history.length}件の記録</p>
-            {historyDates.map((d) => (
-              <section className="fl-history-day" key={d}>
-                {history
-                  .filter((t) => t.date === d)
-                  .map((t) => renderRecord(t, true))}
-              </section>
-            ))}
+            {history
+              .slice(0, historyLimit)
+              .map((t) => renderRecord(t, true))}
+
+            {history.length > historyLimit && (
+              <button
+                type="button"
+                className="fl-more-btn"
+                onClick={() => setHistoryLimit((prev) => prev + 10)}
+              >
+                もっと見る
+              </button>
+            )}
             {!history.length && (
               <p className="fl-empty">該当する記録はありません</p>
             )}
@@ -898,15 +995,15 @@ function App() {
                 </datalist>
                 <div className="fl-suggestions">
                   {frequentPrograms.slice(0, 5).map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        className={program === p ? "is-active" : ""}
-                        onClick={() => setProgram(p)}
-                      >
-                        {p}
-                      </button>
-                    ))}
+                    <button
+                      key={p}
+                      type="button"
+                      className={program === p ? "is-active" : ""}
+                      onClick={() => setProgram(p)}
+                    >
+                      {p}
+                    </button>
+                  ))}
                 </div>
               </label>
               <label>
