@@ -782,7 +782,7 @@ function App() {
           >
             <div className="fl-sheet-handle" />
             <div className="fl-section-head">
-              <h2>{selectedDate.replace(/-/g, ".")}</h2>
+              <h2>{selectedDate.replace(/-/g, "/")}</h2>
               <button className="out-btn" aria-label="閉じる" onClick={() => setSelectedDate(null)}>
                 ✕
               </button>
