@@ -845,6 +845,18 @@ function App() {
                     <option key={p} value={p} />
                   ))}
                 </datalist>
+                <div className="fl-suggestions">
+                  {performers.slice(0, 5).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      className={performer === p ? "is-active" : ""}
+                      onClick={() => setPerformer(p)}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
               </label>
               <label>
                 プログラム
@@ -861,6 +873,20 @@ function App() {
                     <option key={p} value={p} />
                   ))}
                 </datalist>
+                <div className="fl-suggestions">
+                  {[...new Set(trainings.map((t) => t.program).filter(Boolean))]
+                    .slice(0, 5)
+                    .map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        className={program === p ? "is-active" : ""}
+                        onClick={() => setProgram(p)}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                </div>
               </label>
               <label>
                 消費カロリー（kcal）

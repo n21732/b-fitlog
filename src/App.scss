@@ -641,7 +641,7 @@ select:focus-visible {
 .fl-form {
   display: flex;
   flex-direction: column;
-  gap: 13px
+  gap: 15px
 }
 
 .fl-form label {
@@ -1181,4 +1181,26 @@ body::-webkit-scrollbar {
 
 .fl-overline {
   color: var(--fl-muted);
+}
+
+.fl-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--fl-muted);
+    font-size: 12px;
+    cursor: pointer;
+
+    &.is-active {
+      background: #ee4d00;
+      border-color: #ee4d00;
+      color: #fff;
+    }
+  }
 }
