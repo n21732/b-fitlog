@@ -363,7 +363,7 @@ select:focus-visible {
 }
 
 .fl-record-kcal {
-  font-size: 13px;
+  font-size: 16px;
   white-space: nowrap
 }
 
@@ -1177,4 +1177,8 @@ body {
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   display: none;
+}
+
+.fl-overline {
+  color: var(--fl-muted);
 }
