@@ -325,6 +325,29 @@ function App() {
     setPage(p);
     window.scrollTo(0, 0);
   };
+  const getFrequentItems = (items: string[]) => {
+    const counts = new Map<string, number>();
+
+    items.forEach((item) => {
+      const name = item.trim();
+      if (!name) return;
+
+      counts.set(name, (counts.get(name) || 0) + 1);
+    });
+
+    return [...counts.keys()].sort(
+      (a, b) => (counts.get(b) || 0) - (counts.get(a) || 0)
+    );
+  };
+
+  const frequentPerformers = getFrequentItems(
+    trainings.map((t) => t.performer)
+  );
+
+  const frequentPrograms = getFrequentItems(
+    trainings.map((t) => t.program)
+  );
+
   return (
     <div className="fl-app">
       <header className="fl-header">
@@ -846,7 +869,7 @@ function App() {
                   ))}
                 </datalist>
                 <div className="fl-suggestions">
-                  {performers.slice(0, 5).map((p) => (
+                  {frequentPerformers.slice(0, 5).map((p) => (
                     <button
                       key={p}
                       type="button"
@@ -874,9 +897,7 @@ function App() {
                   ))}
                 </datalist>
                 <div className="fl-suggestions">
-                  {[...new Set(trainings.map((t) => t.program).filter(Boolean))]
-                    .slice(0, 5)
-                    .map((p) => (
+                  {frequentPrograms.slice(0, 5).map((p) => (
                       <button
                         key={p}
                         type="button"
