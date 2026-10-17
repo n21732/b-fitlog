@@ -260,36 +260,49 @@ function App() {
       document.body.style.overflow = "";
     };
   }, [formOpen, selectedDate]);
-  const renderRecord = (t: Training, actions = false) => (
+  const renderRecord = (
+    t: Training,
+    actions = false,
+    hidePerformer = false,
+    hideDate = false
+  ) => (
     <article className="fl-record" key={t.id}>
-      <div className="fl-record-date">
-        <strong
-          className={
-            formatWorkoutDate(t.date).weekday === "SUN"
-              ? "is-sunday"
-              : formatWorkoutDate(t.date).weekday === "SAT"
-                ? "is-saturday"
-                : ""
-          }
-        >
-          {formatWorkoutDate(t.date).date}
-        </strong>
-        <span
-          className={
-            formatWorkoutDate(t.date).weekday === "SUN"
-              ? "is-sunday"
-              : formatWorkoutDate(t.date).weekday === "SAT"
-                ? "is-saturday"
-                : ""
-          }
-        >
-          {formatWorkoutDate(t.date).weekday}
-        </span>
-      </div>
+      {!hideDate && (
+        <div className="fl-record-date">
+          <strong
+            className={
+              formatWorkoutDate(t.date).weekday === "SUN"
+                ? "is-sunday"
+                : formatWorkoutDate(t.date).weekday === "SAT"
+                  ? "is-saturday"
+                  : ""
+            }
+          >
+            {formatWorkoutDate(t.date).date}
+          </strong>
+          <span
+            className={
+              formatWorkoutDate(t.date).weekday === "SUN"
+                ? "is-sunday"
+                : formatWorkoutDate(t.date).weekday === "SAT"
+                  ? "is-saturday"
+                  : ""
+            }
+          >
+            {formatWorkoutDate(t.date).weekday}
+          </span>
+        </div>
+      )}
 
       <div className="fl-record-body">
-        <strong>{t.performer || '未設定'}</strong>
-        <span>{t.program || '未設定'}</span>
+        {hidePerformer ? (
+          <strong>{t.program || '未設定'}</strong>
+        ) : (
+          <>
+            <strong>{t.performer || '未設定'}</strong>
+            <span>{t.program || '未設定'}</span>
+          </>
+        )}
       </div>
 
       <strong className="fl-record-kcal">
@@ -472,13 +485,13 @@ function App() {
                 className={analysisTab === "calories" ? "active" : ""}
                 onClick={() => setAnalysisTab("calories")}
               >
-                CALORIES
+                <i className="fa-solid fa-fire"></i> CALORIES
               </button>
               <button
                 className={analysisTab === "performers" ? "active" : ""}
                 onClick={() => setAnalysisTab("performers")}
               >
-                PERFORMERS
+                <i class="fa-solid fa-user"></i> PERFORMERS
               </button>
             </div>
             {analysisTab === "calories" ? (
@@ -658,7 +671,7 @@ function App() {
                           key={t.id}
                           onClick={() => openEdit(t)}
                         >
-                          {renderRecord(t)}
+                          {renderRecord(t, false, true)}
                         </button>
                       ))}
                   </section>
@@ -774,7 +787,7 @@ function App() {
               </button>
             </div>
             {dayItems.length ? (
-              dayItems.map((t) => renderRecord(t, true))
+              dayItems.map((t) => renderRecord(t, true, false, true))
             ) : (
               <p className="fl-empty">この日の記録はありません</p>
             )}
