@@ -170,7 +170,6 @@ function App() {
 
     return matchesPerformer && matchesSearch && matchesPeriod;
   });
-  const historyDates = [...new Set(history.map((t) => t.date))];
   const performers = [
     ...new Set(trainings.map((t) => t.performer).filter(Boolean)),
   ].sort();
@@ -514,11 +513,8 @@ function App() {
                 <button
                   key={p}
                   type="button"
-                  className={historyMode === p ? "active" : ""}
-                  onClick={() => {
-                    setHistoryMode(p);
-                    setHistoryLimit(10);
-                  }}
+                  className={period === p ? "active" : ""}
+                  onClick={() => setPeriod(p)}
                 >
                   {["月間", "年間", "全期間"][i]}
                 </button>
