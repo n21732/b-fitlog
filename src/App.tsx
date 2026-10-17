@@ -351,7 +351,7 @@ function App() {
                 ‹
               </button>
               <strong>
-                {month.getFullYear()}.{String(month.getMonth() + 1).padStart(2, "0")}
+                {month.getFullYear()}/{String(month.getMonth() + 1).padStart(2, "0")}
               </strong>
               <button aria-label="次の月" onClick={() => switchMonth(1)}>
                 ›
