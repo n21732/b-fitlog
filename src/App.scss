@@ -1167,3 +1167,14 @@ textarea {
 .fl-search-input {
   font-size: 16px;
 }
+
+/* スクロールバーを非表示 */
+html,
+body {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
