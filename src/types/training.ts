@@ -4,4 +4,5 @@ export type Training = {
   performer: string;
   program: string;
   calories: number;
+  startTime?: string;
 };

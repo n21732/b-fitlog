@@ -41,6 +41,20 @@ const formatWorkoutDate = (dateString: string) => {
   };
 };
 
+const programStartTimes = [
+  "06:50",
+  "08:15",
+  "09:50",
+  "11:25",
+  "12:50",
+  "14:15",
+  "15:40",
+  "17:05",
+  "18:30",
+  "19:55",
+  "21:20",
+];
+
 function App() {
   const [trainings, setTrainings] = useState<Training[]>(() => {
     try {
@@ -82,6 +96,7 @@ function App() {
   const [date, setDate] = useState(today());
   const [performer, setPerformer] = useState("");
   const [program, setProgram] = useState("");
+  const [startTime, setStartTime] = useState("");
   const [calories, setCalories] = useState("");
   const [query, setQuery] = useState("");
   const [historyPerformer, setHistoryPerformer] = useState("all");
@@ -91,6 +106,8 @@ function App() {
     const today = new Date();
     return new Date(today.getFullYear(), today.getMonth(), 1);
   });
+  const [openCaloriePerformer, setOpenCaloriePerformer] =
+    useState<string | null>(null);
   const monthKey = dateKey(month).slice(0, 7);
   const monthItems = useMemo(
     () => trainings.filter((t) => t.date.startsWith(monthKey)),
@@ -202,6 +219,7 @@ function App() {
     setDate(initialDate);
     setPerformer("");
     setProgram("");
+    setStartTime("");
     setCalories("");
     setSelectedDate(null);
     setFormOpen(true);
@@ -211,6 +229,7 @@ function App() {
     setDate(t.date);
     setPerformer(t.performer);
     setProgram(t.program);
+    setStartTime(t.startTime ?? "");
     setCalories(String(t.calories));
     setSelectedDate(null);
     setFormOpen(true);
@@ -237,6 +256,7 @@ function App() {
               date,
               performer: performer.trim(),
               program: program.trim(),
+              startTime,
               calories: kcal,
             }
             : t,
@@ -250,6 +270,7 @@ function App() {
           date,
           performer: performer.trim(),
           program: program.trim(),
+          startTime,
           calories: kcal,
         },
       ]);
@@ -315,11 +336,17 @@ function App() {
 
       <div className="fl-record-body">
         {hidePerformer ? (
-          <strong>{t.program || '未設定'}</strong>
+            <strong>
+              {t.program || "未設定"}
+              {t.startTime && ` / ${t.startTime}`}
+            </strong>
         ) : (
           <>
             <strong>{t.performer || '未設定'}</strong>
-            <span>{t.program || '未設定'}</span>
+            <span>
+              {t.program || "未設定"}
+              {t.startTime && ` / ${t.startTime}`}
+            </span>
           </>
         )}
       </div>
@@ -382,6 +409,58 @@ function App() {
 
     setHistoryLimit(10);
   };
+
+  const performerCalories = Object.values(
+    periodItems.reduce<
+      Record<string, { name: string; total: number; count: number }>
+    >((acc, training) => {
+      const name = training.performer.trim();
+
+      if (!name) return acc;
+
+      if (!acc[name]) {
+        acc[name] = {
+          name,
+          total: 0,
+          count: 0,
+        };
+      }
+
+      acc[name].total += training.calories;
+      acc[name].count += 1;
+
+      return acc;
+    }, {})
+  ).sort((a, b) => b.total - a.total);
+
+  const performerProgramCalories = periodItems.reduce<
+    Record<
+      string,
+      Record<string, { name: string; total: number; count: number }>
+    >
+  >((acc, training) => {
+    const performer = training.performer.trim();
+    const program = training.program.trim();
+
+    if (!performer || !program) return acc;
+
+    if (!acc[performer]) {
+      acc[performer] = {};
+    }
+
+    if (!acc[performer][program]) {
+      acc[performer][program] = {
+        name: program,
+        total: 0,
+        count: 0,
+      };
+    }
+
+    acc[performer][program].total += training.calories;
+    acc[performer][program].count += 1;
+
+    return acc;
+  }, {});
 
   return (
     <div className="fl-app">
@@ -565,9 +644,25 @@ function App() {
                     <span>kcal</span>
                   </div>
 
-                  <div className="fl-calorie-workouts">
-                    <span>WORKOUTS</span>
-                    <strong>{periodItems.length} 回</strong>
+                  <div className="fl-calorie-stats">
+                    <div className="fl-calorie-workouts">
+                      <span>WORKOUTS</span>
+                      <strong>{periodItems.length}
+                        <small> 回</small>
+                      </strong>
+                    </div>
+
+                    <div className="fl-calorie-average">
+                      <span>AVERAGE</span>
+                      <strong>
+                        {periodItems.length > 0
+                          ? Math.round(
+                            totalKcal(periodItems) / periodItems.length
+                          ).toLocaleString()
+                          : "0"}
+                        <small> kcal</small>
+                      </strong>
+                    </div>
                   </div>
                 </div>
 
@@ -639,6 +734,89 @@ function App() {
                     <p className="fl-empty">
                       この期間の記録はありません
                     </p>
+                  )}
+                </div>
+
+                <div className="fl-performer-calories">
+                  <h3>PERFORMER CALORIES</h3>
+
+                  {performerCalories.length > 0 ? (
+                    performerCalories.map((item) => {
+                      const isOpen = openCaloriePerformer === item.name;
+
+                      const programs = Object.values(
+                        performerProgramCalories[item.name] ?? {}
+                      ).sort(
+                        (a, b) =>
+                          b.total / b.count - a.total / a.count
+                      );
+
+                      return (
+                        <div className="fl-performer-calorie-item" key={item.name}>
+                          <button
+                            type="button"
+                            className="fl-performer-calorie-toggle"
+                            aria-expanded={isOpen}
+                            onClick={() =>
+                              setOpenCaloriePerformer(isOpen ? null : item.name)
+                            }
+                          >
+                            <span className="fl-performer-calorie-name">
+                              <i className="fa-solid fa-user"></i>
+                              {item.name}
+                            </span>
+
+                            <span className="fl-performer-calorie-stats">
+                              <span>
+                                <span>TOTAL</span>
+                                <strong>
+                                  {item.total.toLocaleString()}
+                                  <small> kcal</small>
+                                </strong>
+                              </span>
+
+                              <span>
+                                <span>AVG</span>
+                                <strong>
+                                  {Math.round(item.total / item.count).toLocaleString()}
+                                  <small> kcal</small>
+                                </strong>
+                              </span>
+                            </span>
+
+                            <i
+                              className={`fa-solid fa-chevron-${isOpen ? "up" : "down"} fl-performer-calorie-arrow`}
+                            ></i>
+                          </button>
+
+                          {isOpen && (
+                            <div className="fl-performer-programs">
+                              <h4>PROGRAM AVERAGE</h4>
+
+                              {programs.map((program) => (
+                                <div className="fl-performer-program-row" key={program.name}>
+                                  <div>
+                                    <strong>{program.name}</strong>
+                                    <span>{program.count} 回参加</span>
+                                  </div>
+
+                                  <div className="fl-performer-program-average">
+                                    <strong>
+                                      {Math.round(
+                                        program.total / program.count
+                                      ).toLocaleString()}
+                                    </strong>
+                                    <small> kcal</small>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="fl-empty">この期間の記録はありません</p>
                   )}
                 </div>
               </section>
@@ -1002,6 +1180,24 @@ function App() {
                   ))}
                 </div>
               </label>
+              <div className="fl-form-time">
+                <span>開始時刻</span>
+
+                <div className="fl-suggestions">
+                  {programStartTimes.map((time) => (
+                    <button
+                      key={time}
+                      type="button"
+                      className={startTime === time ? "is-active" : ""}
+                      onClick={() =>
+                        setStartTime(startTime === time ? "" : time)
+                      }
+                    >
+                      {time}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <label>
                 消費カロリー（kcal）
                 <input
