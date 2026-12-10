@@ -856,6 +856,13 @@ select:focus-visible {
     gap: 10px;
     overflow-x: auto;
     padding: 10px 0 5px;
+
+    &.is-all {
+      .fl-calorie-bar-item {
+        flex: 0 0 54px;
+        min-width: 54px;
+      }
+    }
   }
 
   .fl-calorie-bar-item {

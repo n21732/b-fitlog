@@ -694,7 +694,7 @@ function App() {
                         })()}
                       </div>
 
-                      <div className="fl-calorie-bars">
+                      <div className={`fl-calorie-bars ${period === "all" ? "is-all" : ""}`}>
                         {calorieChartData.map((item) => {
                           const activeDate = calorieChartData.some(
                             (data) => data.date === selectedCalorieDate
