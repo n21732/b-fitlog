@@ -1422,3 +1422,34 @@ body::-webkit-scrollbar {
     font-weight: 400;
   }
 }
+
+/* 入力欄候補 */
+
+.fl-autocomplete {
+  display: flex;
+  flex-direction: column;
+
+  &:not(:empty) {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    background: #fff;
+    color: #303030;
+    text-align: left;
+    font-size: 14px;
+    border: none;
+
+    & + button {
+      border-top: 1px solid #eee;
+    }
+
+    &:hover {
+      background: #fcf0e8;
+    }
+  }
+}

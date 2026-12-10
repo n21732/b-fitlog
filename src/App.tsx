@@ -336,10 +336,10 @@ function App() {
 
       <div className="fl-record-body">
         {hidePerformer ? (
-            <strong>
-              {t.program || "未設定"}
-              {t.startTime && ` / ${t.startTime}`}
-            </strong>
+          <strong>
+            {t.program || "未設定"}
+            {t.startTime && ` / ${t.startTime}`}
+          </strong>
         ) : (
           <>
             <strong>{t.performer || '未設定'}</strong>
@@ -1130,15 +1130,32 @@ function App() {
                 パフォーマー
                 <input
                   required
-                  list="fl-performers"
                   value={performer}
                   onChange={(e) => setPerformer(e.target.value)}
+                  autoComplete="off"
                 />
-                <datalist id="fl-performers">
-                  {performers.map((p) => (
-                    <option key={p} value={p} />
-                  ))}
-                </datalist>
+
+                {performer.trim() !== "" && (
+                  <div className="fl-autocomplete">
+                    {performers
+                      .filter(
+                        (p) =>
+                          p.toLowerCase().startsWith(performer.trim().toLowerCase()) &&
+                          p.toLowerCase() !== performer.trim().toLowerCase()
+                      )
+                      .slice(0, 5)
+                      .map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          onClick={() => setPerformer(p)}
+                        >
+                          {p}
+                        </button>
+                      ))}
+                  </div>
+                )}
+
                 <div className="fl-suggestions">
                   {frequentPerformers.slice(0, 5).map((p) => (
                     <button
@@ -1156,17 +1173,32 @@ function App() {
                 プログラム
                 <input
                   required
-                  list="fl-programs"
                   value={program}
                   onChange={(e) => setProgram(e.target.value)}
+                  autoComplete="off"
                 />
-                <datalist id="fl-programs">
-                  {[
-                    ...new Set(trainings.map((t) => t.program).filter(Boolean)),
-                  ].map((p) => (
-                    <option key={p} value={p} />
-                  ))}
-                </datalist>
+
+                {program.trim() !== "" && (
+                  <div className="fl-autocomplete">
+                    {[...new Set(trainings.map((t) => t.program).filter(Boolean))]
+                      .filter(
+                        (p) =>
+                          p.toLowerCase().startsWith(program.trim().toLowerCase()) &&
+                          p.toLowerCase() !== program.trim().toLowerCase()
+                      )
+                      .slice(0, 5)
+                      .map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          onClick={() => setProgram(p)}
+                        >
+                          {p}
+                        </button>
+                      ))}
+                  </div>
+                )}
+
                 <div className="fl-suggestions">
                   {frequentPrograms.slice(0, 5).map((p) => (
                     <button
